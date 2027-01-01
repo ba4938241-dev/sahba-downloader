@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>سحبة - تحميل الفيديو بدون علامة مائية</title>
+  <style>
+    :root {
+      --bg: #0B1020;
+      --card: #141B31;
+      --card-2: #1C2542;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --primary: #7C3AED;
+      --primary-2: #06B6D4;
+      --success: #10B981;
+      --danger: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.25), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(6, 182, 212, 0.18), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #4F46E5, #7C3AED 55%, #06B6D4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
+    }
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .dl-folder-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Input Card */
+    .card {
+      background: rgba(20, 27, 49, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .label-row label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #E2E8F0;
+    }
+    .platform-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.16);
+      color: #67E8F9;
+      display: none;
+    }
+    .platform-badge.show { display: inline-block; }
+
+    .input-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #0F1629;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 6px 8px;
+      margin-bottom: 12px;
+    }
+    .input-wrap:focus-within {
+      border-color: var(--primary-2);
+    }
+    .input-wrap input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 14px;
+      padding: 8px 4px;
+      direction: ltr;
+      text-align: left;
+    }
+    .input-wrap input::placeholder {
+      color: #64748B;
+      direction: rtl;
+      text-align: right;
+    }
+    .icon-btn {
+      border: none;
+      background: var(--card-2);
+      color: #E2E8F0;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 800;
+      color: white;
+      background: linear-gradient(135deg, #6D28D9, #7C3AED 45%, #06B6D4);
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:disabled {
+      opacity: 0.65;
+    }
+
+    /* Platform Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .chip {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .chip.hot {
+      color: #C4B5FD;
+      border-color: rgba(124, 58, 237, 0.35);
+      background: rgba(124, 58, 237, 0.12);
+    }
+
+    /* Status / Alert */
+    .alert {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #FCA5A5;
+    }
+    .alert.info {
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: #A5F3FC;
+    }
+
+    /* Result Card */
+    .result {
+      display: none;
+    }
+    .result.show { display: block; }
+    .media-head {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .thumb {
+      width: 96px;
+      height: 120px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #0F1629;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .media-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .media-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .media-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .dl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .dl-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dl-btn.hd {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.18));
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6EE7B7;
+    }
+    .dl-btn small {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    /* History */
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: #0F1629;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 9px;
+    }
+    .history-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--card-2);
+      flex-shrink: 0;
+    }
+    .history-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .history-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 28px 10px;
+    }
+
+    /* Settings */
+    .setting-group {
+      margin-bottom: 14px;
+    }
+    .setting-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .setting-group p {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+    .setting-input {
+      width: 100%;
+      background: #0F1629;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px;
+      direction: ltr;
+      text-align: left;
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Tabs */
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 16, 32, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 9px 12px 12px;
+      backdrop-filter: blur(12px);
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 16px;
+    }
+    .nav-btn.active {
+      color: #A78BFA;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .note-foot {
+      font-size: 11px;
+      color: #64748B;
+      text-align: center;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"></path>
+            <path d="m7 10 5 5 5-5"></path>
+            <path d="M5 21h14"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>سحبة</h1>
+          <span>تحميل الفيديو بدون علامة مائية</span>
+        </div>
+      </div>
+      <button class="dl-folder-btn" onclick="openDownloadsFolder()">
+        <span>📂</span>
+        <span>التنزيلات</span>
+      </button>
+    </div>
+
+    <!-- HOME TAB -->
+    <div id="tab-home" class="tab-view active">
+      <div class="card">
+        <div class="label-row">
+          <label for="urlInput">ألصق رابط الفيديو</label>
+          <span id="platformBadge" class="platform-badge"></span>
+        </div>
+
+        <div class="input-wrap">
+          <input id="urlInput" type="url" placeholder="الصق رابط تيك توك، إنستغرام، يوتيوب..." oninput="onUrlChange()" />
+          <button class="icon-btn" id="pasteBtn" onclick="pasteFromClipboard()">لصق</button>
+          <button class="icon-btn" id="clearBtn" style="display:none" onclick="clearInput()">مسح</button>
+        </div>
+
+        <button class="btn-primary" id="fetchBtn" onclick="fetchVideo()">
+          <span id="fetchBtnText">جلب الفيديو بدون علامة مائية</span>
+        </button>
+
+        <div class="chips">
+          <span class="chip hot">تيك توك (مباشر)</span>
+          <span class="chip">إنستغرام</span>
+          <span class="chip">يوتيوب</span>
+          <span class="chip">فيسبوك</span>
+          <span class="chip">إكس / تويتر</span>
+          <span class="chip">بنترست</span>
+        </div>
+      </div>
+
+      <div id="alertBox" class="alert"></div>
+
+      <div id="resultCard" class="card result">
+        <div class="media-head">
+          <img id="resThumb" class="thumb" src="" alt="" />
+          <div class="media-meta">
+            <div id="resTitle" class="media-title"></div>
+            <div id="resAuthor" class="media-sub"></div>
+            <div id="resDuration" class="media-sub"></div>
+          </div>
+        </div>
+        <div id="dlButtons" class="dl-list"></div>
+      </div>
+
+      <div class="card" style="padding: 13px 15px;">
+        <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">💡 طريقة سريعة من أي تطبيق</div>
+        <div style="font-size:12px; color:var(--muted); line-height:1.6;">
+          اضغط <b>مشاركة (Share)</b> على أي فيديو ثم اختر تطبيق <b>سحبة</b>، ورح يفتح التطبيق ويجلب الفيديو تلقائياً.
+        </div>
+      </div>
+
+      <p class="note-foot">يُرجى استخدام التطبيق لتحميل المحتوى المسموح لك بحفظه واحترام حقوق أصحاب المقاطع.</p>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div id="tab-history" class="tab-view">
+      <div class="card">
+        <div class="label-row">
+          <label>سجل التحميلات</label>
+          <button class="icon-btn" onclick="clearHistory()">مسح الكل</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div id="tab-settings" class="tab-view">
+      <div class="card">
+        <div class="setting-group">
+          <label for="apiUrlInput">خادم التحميل الإضافي (لباقي المنصات)</label>
+          <p>
+            روابط <b>تيك توك</b> تعمل مباشرة بدون أي إعداد. لتحميل إنستغرام ويوتيوب وفيسبوك وإكس، يمكنك إضافة رابط خادم متوافق مع <b>Cobalt API</b> (مثل خادمك الخاص أو أي خادم متاح).
+          </p>
+          <input id="apiUrlInput" class="setting-input" type="url" placeholder="https://api.cobalt.tools" />
+        </div>
+
+        <button class="btn-primary" style="margin-bottom:14px; padding:11px;" onclick="saveSettings()">حفظ الإعدادات</button>
+
+        <div class="switch-row">
+          <div>
+            <div style="font-size:13px; font-weight:700;">لصق تلقائي عند فتح التطبيق</div>
+            <div style="font-size:11px; color:var(--muted);">يكتشف الرابط المنسوخ تلقائياً</div>
+          </div>
+          <input type="checkbox" id="autoPasteToggle" onchange="saveSettings()" style="width:18px; height:18px;" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px; font-weight:700; margin-bottom:6px;">وين بتنحفظ الفيديوهات؟</div>
+        <div style="font-size:12px; color:var(--muted); line-height:1.6;">
+          كل الفيديوهات والأصوات بتنحفظ داخل مجلد:<br />
+          <b style="color:#E2E8F0; direction:ltr; display:inline-block;">Downloads / Sahba</b><br />
+          وتظهر مباشرة في المعرض ومدير الملفات.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home', this)">
+      <span style="font-size:18px;">⬇️</span>
+      <span>التحميل</span>
+    </button>
+    <button class="nav-btn" data-tab="history" onclick="switchTab('history', this)">
+      <span style="font-size:18px;">🕒</span>
+      <span>السجل</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings', this)">
+      <span style="font-size:18px;">⚙️</span>
+      <span>الإعدادات</span>
+    </button>
+  </nav>
+
+  <script>
+    const hasNative = () => typeof window.AndroidDownloader !== "undefined";
+    const pendingRequests = {};
+    let reqCounter = 0;
+
+    // Native HTTP bridge callback
+    window.__onNativeHttp = function(reqId, status, body, err) {
+      const cb = pendingRequests[reqId];
+      if (!cb) return;
+      delete pendingRequests[reqId];
+      if (err) {
+        cb.reject(new Error(err));
+      } else {
+        cb.resolve({ status, text: body || "" });
+      }
+    };
+
+    function smartFetch(url, options = {}) {
+      if (hasNative()) {
+        return new Promise((resolve, reject) => {
+          const reqId = "req_" + (++reqCounter);
+          pendingRequests[reqId] = { resolve, reject };
+          const method = options.method || "GET";
+          const headers = options.headers ? JSON.stringify(options.headers) : "{}";
+          const body = options.body || "";
+          window.AndroidDownloader.httpRequest(reqId, url, method, headers, body);
+        });
+      }
+      return fetch(url, options).then(async res => ({
+        status: res.status,
+        text: await res.text()
+      }));
+    }
+
+    // Receive shared URL from Android Share Intent
+    window.__onSharedUrl = function(url) {
+      if (!url) return;
+      const input = document.getElementById("urlInput");
+      input.value = url;
+      onUrlChange();
+      switchTab("home", document.querySelector('.nav-btn[data-tab="home"]'));
+      fetchVideo();
+    };
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (name === "history") renderHistory();
+    }
+
+    function showAlert(msg, type = "error") {
+      const box = document.getElementById("alertBox");
+      box.textContent = msg;
+      box.className = "alert show " + type;
+    }
+
+    function hideAlert() {
+      document.getElementById("alertBox").className = "alert";
+    }
+
+    function extractUrl(text) {
+      if (!text) return "";
+      const match = text.match(/https?:\/\/[^\s]+/i);
+      return match ? match[0] : text.trim();
+    }
+
+    function detectPlatform(url) {
+      const u = (url || "").toLowerCase();
+      if (u.includes("tiktok.com")) return { id: "tiktok", name: "تيك توك" };
+      if (u.includes("instagram.com")) return { id: "instagram", name: "إنستغرام" };
+      if (u.includes("youtube.com") || u.includes("youtu.be")) return { id: "youtube", name: "يوتيوب" };
+      if (u.includes("facebook.com") || u.includes("fb.watch") || u.includes("fb.com")) return { id: "facebook", name: "فيسبوك" };
+      if (u.includes("twitter.com") || u.includes("x.com")) return { id: "twitter", name: "إكس / تويتر" };
+      if (u.includes("pinterest.com") || u.includes("pin.it")) return { id: "pinterest", name: "بنترست" };
+      if (u.includes("snapchat.com")) return { id: "snapchat", name: "سناب شات" };
+      return null;
+    }
+
+    function onUrlChange() {
+      const val = document.getElementById("urlInput").value.trim();
+      const badge = document.getElementById("platformBadge");
+      const clearBtn = document.getElementById("clearBtn");
+      const pasteBtn = document.getElementById("pasteBtn");
+
+      clearBtn.style.display = val ? "inline-block" : "none";
+      pasteBtn.style.display = val ? "none" : "inline-block";
+
+      const p = detectPlatform(val);
+      if (p) {
+        badge.textContent = p.name;
+        badge.classList.add("show");
+      } else {
+        badge.classList.remove("show");
+      }
+    }
+
+    function clearInput() {
+      document.getElementById("urlInput").value = "";
+      document.getElementById("resultCard").classList.remove("show");
+      hideAlert();
+      onUrlChange();
+    }
+
+    async function pasteFromClipboard() {
+      let text = "";
+      if (hasNative()) {
+        text = window.AndroidDownloader.getClipboardText();
+      } else if (navigator.clipboard && navigator.clipboard.readText) {
+        try { text = await navigator.clipboard.readText(); } catch (_) {}
+      }
+      const url = extractUrl(text);
+      if (url) {
+        document.getElementById("urlInput").value = url;
+        onUrlChange();
+      } else {
+        showAlert("ما في رابط منسوخ حالياً، انسخ رابط الفيديو أولاً.", "info");
+      }
+    }
+
+    function setLoading(loading) {
+      const btn = document.getElementById("fetchBtn");
+      const txt = document.getElementById("fetchBtnText");
+      btn.disabled = loading;
+      txt.innerHTML = loading
+        ? '<span class="spinner"></span> <span>جاري جلب الفيديو...</span>'
+        : "جلب الفيديو بدون علامة مائية";
+    }
+
+    function formatDuration(sec) {
+      if (!sec || isNaN(sec)) return "";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `المدة: ${m}:${s < 10 ? "0" + s : s}`;
+    }
+
+    async function fetchVideo() {
+      hideAlert();
+      document.getElementById("resultCard").classList.remove("show");
+
+      const raw = document.getElementById("urlInput").value.trim();
+      const url = extractUrl(raw);
+      if (!url || !url.startsWith("http")) {
+        showAlert("الرجاء لصق رابط فيديو صحيح يبدأ بـ http أو https.");
+        return;
+      }
+      document.getElementById("urlInput").value = url;
+      onUrlChange();
+
+      const platform = detectPlatform(url);
+      setLoading(true);
+
+      try {
+        if (platform && platform.id === "tiktok") {
+          await fetchTikTok(url);
+        } else {
+          await fetchWithCobalt(url, platform ? platform.name : "فيديو");
+        }
+      } catch (err) {
+        showAlert(err.message || "تعذر جلب الفيديو الآن، تأكد من الرابط أو جرب مرة ثانية.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function fetchTikTok(url) {
+      const apiUrl = "https://www.tikwm.com/api/?hd=1&url=" + encodeURIComponent(url);
+      const res = await smartFetch(apiUrl, { method: "GET" });
+      let data;
+      try {
+        data = JSON.parse(res.text);
+      } catch (_) {
+        throw new Error("الخادم أرجع رداً غير متوقع، حاول مرة ثانية.");
+      }
+
+      if (!data || data.code !== 0 || !data.data) {
+        throw new Error((data && data.msg) || "تعذر جلب رابط تيك توك، تأكد إن الحساب عام وليس خاصاً.");
+      }
+
+      const d = data.data;
+      const buttons = [];
+
+      if (d.hdplay) {
+        buttons.push({
+          label: "تحميل HD بدون علامة مائية",
+          sub: "أعلى جودة • MP4",
+          url: d.hdplay,
+          filename: `tiktok_hd_${d.id || Date.now()}.mp4`,
+          isHd: true
+        });
+      }
+      if (d.play) {
+        buttons.push({
+          label: "تحميل جودة عادية بدون علامة مائية",
+          sub: "حجم أصغر • MP4",
+          url: d.play,
+          filename: `tiktok_${d.id || Date.now()}.mp4`,
+          isHd: !d.hdplay
+        });
+      }
+      if (d.music) {
+        buttons.push({
+          label: "تحميل الصوت فقط",
+          sub: "MP3",
+          url: d.music,
+          filename: `tiktok_audio_${d.id || Date.now()}.mp3`,
+          isHd: false
+        });
+      }
+
+      renderResult({
+        title: d.title || "فيديو تيك توك",
+        author: d.author && d.author.nickname ? "@" + (d.author.unique_id || d.author.nickname) : "TikTok",
+        duration: formatDuration(d.duration),
+        thumb: d.cover || "",
+        sourceUrl: url,
+        platform: "تيك توك",
+        buttons
+      });
+    }
+
+    async function fetchWithCobalt(url, platformName) {
+      const settings = getSettings();
+      const endpoint = (settings.apiUrl || "").trim().replace(/\/+$/, "");
+
+      if (!endpoint) {
+        throw new Error(
+          `لتحميل ${platformName} بدون علامة مائية، افتح تبويب "الإعدادات" وأضف رابط خادم متوافق مع Cobalt API. (روابط تيك توك تعمل مباشرة بدون إعداد).`
+        );
+      }
+
+      const res = await smartFetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          url: url,
+          videoQuality: "1080",
+          downloadMode: "auto"
+        })
+      });
+
+      if (res.status < 200 || res.status >= 300) {
+        throw new Error("خادم التحميل المضاف لم يستجب (رمز " + res.status + "). تأكد من الرابط في الإعدادات.");
+      }
+
+      let data;
+      try {
+        data = JSON.parse(res.text);
+      } catch (_) {
+        throw new Error("رد الخادم غير صالح، تأكد أن الرابط يدعم Cobalt API.");
+      }
+
+      if (data.status === "error") {
+        throw new Error((data.error && data.error.code) ? "خطأ من الخادم: " + data.error.code : "تعذر جلب الرابط.");
+      }
+
+      const buttons = [];
+      if (data.url) {
+        buttons.push({
+          label: "تحميل الفيديو الآن",
+          sub: "بدون علامة مائية • MP4",
+          url: data.url,
+          filename: data.filename || `sahba_${Date.now()}.mp4`,
+          isHd: true
+        });
+      } else if (Array.isArray(data.picker)) {
+        data.picker.forEach((item, idx) => {
+          if (item.url) {
+            buttons.push({
+              label: `تحميل ملف ${idx + 1}`,
+              sub: item.type === "photo" ? "صورة" : "فيديو",
+              url: item.url,
+              filename: `sahba_${Date.now()}_${idx + 1}.${item.type === "photo" ? "jpg" : "mp4"}`,
+              isHd: idx === 0
+            });
+          }
+        });
+      }
+
+      if (buttons.length === 0) {
+        throw new Error("لم يتم العثور على رابط تحميل مباشر في رد الخادم.");
+      }
+
+      renderResult({
+        title: `فيديو من ${platformName}`,
+        author: platformName,
+        duration: "",
+        thumb: (data.picker && data.picker[0] && data.picker[0].thumb) ? data.picker[0].thumb : "",
+        sourceUrl: url,
+        platform: platformName,
+        buttons
+      });
+    }
+
+    function renderResult(item) {
+      document.getElementById("resTitle").textContent = item.title;
+      document.getElementById("resAuthor").textContent = item.author;
+      document.getElementById("resDuration").textContent = item.duration;
+      const thumb = document.getElementById("resThumb");
+      if (item.thumb) {
+        thumb.src = item.thumb;
+        thumb.style.display = "block";
+      } else {
+        thumb.style.display = "none";
+      }
+
+      const list = document.getElementById("dlButtons");
+      list.innerHTML = "";
+      item.buttons.forEach(b => {
+        const btn = document.createElement("button");
+        btn.className = "dl-btn" + (b.isHd ? " hd" : "");
+        btn.innerHTML = `<span>⬇️ ${b.label}</span><small>${b.sub}</small>`;
+        btn.onclick = () => triggerDownload(b.url, b.filename, item);
+        list.appendChild(btn);
+      });
+
+      document.getElementById("resultCard").classList.add("show");
+    }
+
+    function triggerDownload(url, filename, item) {
+      saveHistory({
+        title: item.title,
+        platform: item.platform,
+        thumb: item.thumb,
+        sourceUrl: item.sourceUrl,
+        date: new Date().toLocaleDateString("ar")
+      });
+
+      if (hasNative()) {
+        window.AndroidDownloader.downloadFile(url, filename, item.title);
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
+    function openDownloadsFolder() {
+      if (hasNative()) {
+        window.AndroidDownloader.openDownloads();
+      } else {
+        showAlert("مجلد التنزيلات متاح داخل تطبيق الأندرويد.", "info");
+      }
+    }
+
+    // History
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem("sahba_history") || "[]"); }
+      catch (_) { return []; }
+    }
+    function saveHistory(entry) {
+      const arr = getHistory().filter(x => x.sourceUrl !== entry.sourceUrl);
+      arr.unshift(entry);
+      localStorage.setItem("sahba_history", JSON.stringify(arr.slice(0, 30)));
+    }
+    function clearHistory() {
+      localStorage.removeItem("sahba_history");
+      renderHistory();
+    }
+    function renderHistory() {
+      const wrap = document.getElementById("historyList");
+      const arr = getHistory();
+      if (!arr.length) {
+        wrap.innerHTML = '<div class="empty">لا يوجد تحميلات بعد.</div>';
+        return;
+      }
+      wrap.innerHTML = "";
+      arr.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        const img = item.thumb
+          ? `<img class="history-thumb" src="${item.thumb}" alt="" />`
+          : `<div class="history-thumb" style="display:flex;align-items:center;justify-content:center;">🎬</div>`;
+        div.innerHTML = `
+          ${img}
+          <div class="history-info">
+            <div class="history-title"></div>
+            <div class="history-meta">${item.platform} • ${item.date || ""}</div>
+          </div>
+          <button class="icon-btn">إعادة</button>
+        `;
+        div.querySelector(".history-title").textContent = item.title;
+        div.querySelector("button").onclick = () => {
+          document.getElementById("urlInput").value = item.sourceUrl;
+          onUrlChange();
+          switchTab("home", document.querySelector('.nav-btn[data-tab="home"]'));
+          fetchVideo();
+        };
+        wrap.appendChild(div);
+      });
+    }
+
+    // Settings
+    function getSettings() {
+      try {
+        return JSON.parse(localStorage.getItem("sahba_settings") || '{"apiUrl":"","autoPaste":false}');
+      } catch (_) {
+        return { apiUrl: "", autoPaste: false };
+      }
+    }
+    function loadSettings() {
+      const s = getSettings();
+      document.getElementById("apiUrlInput").value = s.apiUrl || "";
+      document.getElementById("autoPasteToggle").checked = !!s.autoPaste;
+    }
+    function saveSettings() {
+      const s = {
+        apiUrl: document.getElementById("apiUrlInput").value.trim(),
+        autoPaste: document.getElementById("autoPasteToggle").checked
+      };
+      localStorage.setItem("sahba_settings", JSON.stringify(s));
+      if (hasNative()) window.AndroidDownloader.showToast("تم حفظ الإعدادات");
+    }
+
+    // Init
+    loadSettings();
+    if (getSettings().autoPaste) {
+      setTimeout(pasteFromClipboard, 350);
+    }
+  </script>
+</body>
+</html>
