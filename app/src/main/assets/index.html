@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تنزيل المقاطع</title>
+  <style>
+    :root {
+      --bg: #0A0F1E;
+      --surface: #12192E;
+      --surface-2: #1A2340;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #6366F1;
+      --accent-2: #06B6D4;
+      --ok: #10B981;
+      --err: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(99, 102, 241, 0.22), transparent),
+        radial-gradient(ellipse 60% 35% at 90% 20%, rgba(6, 182, 212, 0.14), transparent),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #4F46E5, #6366F1 45%, #06B6D4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand h1 small { font-size: 10px; color: #67E8F9; font-weight: 700; margin-right: 4px; }
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #F59E0B;
+    }
+    .dot.ready { background: var(--ok); }
+
+    .header-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 17px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Cards */
+    .card {
+      background: rgba(18, 25, 46, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { font-size: 14px; font-weight: 800; color: #E2E8F0; }
+
+    /* Input Box */
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0C1225;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 15px;
+      padding: 6px 8px;
+      margin-bottom: 13px;
+    }
+    .input-box:focus-within { border-color: var(--accent-2); }
+    .input-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 14px;
+      padding: 10px 6px;
+      direction: ltr;
+      text-align: left;
+    }
+    .input-box input::placeholder {
+      color: #64748B;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .chip-btn {
+      border: none;
+      background: var(--surface-2);
+      color: #E2E8F0;
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip-btn.danger { background: rgba(239, 68, 68, 0.18); color: #FCA5A5; }
+    .chip-btn.ok { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #4F46E5, #6366F1 45%, #06B6D4);
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.34);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:disabled { opacity: 0.6; }
+
+    .playlist-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #CBD5E1;
+      background: rgba(99, 102, 241, 0.14);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+    .playlist-row.show { display: flex; }
+
+    .alert {
+      white-space: pre-line;
+      word-break: break-word;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 13px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.error { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #FCA5A5; }
+    .alert.info { background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.3); color: #A5F3FC; }
+    .alert.success { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #6EE7B7; }
+
+    /* Result Preview */
+    .result { display: none; }
+    .result.show { display: block; }
+    .media-head { display: flex; gap: 12px; margin-bottom: 14px; }
+    .thumb {
+      width: 90px;
+      height: 112px;
+      border-radius: 13px;
+      object-fit: cover;
+      background: #0C1225;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .media-meta { flex: 1; min-width: 0; }
+    .media-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .media-sub { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+
+    .dl-list { display: flex; flex-direction: column; gap: 9px; }
+    .dl-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dl-btn.hd {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.16));
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6EE7B7;
+    }
+    .dl-btn.audio {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(168, 85, 247, 0.16));
+      border-color: rgba(129, 140, 248, 0.45);
+      color: #C7D2FE;
+    }
+    .dl-btn small { font-size: 11px; opacity: 0.9; font-weight: 600; }
+
+    /* Queue & Library Rows */
+    .item-row {
+      background: #0C1225;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .item-title {
+      font-size: 13px;
+      font-weight: 700;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-meta { font-size: 11.5px; color: var(--muted); }
+    .prog-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366F1, #06B6D4);
+      transition: width 0.25s ease;
+    }
+    .prog-fill.done { background: var(--ok); }
+    .prog-fill.err { background: var(--err); }
+
+    .actions-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .actions-row .chip-btn { flex: 1; padding: 8px 6px; font-size: 11.5px; text-align: center; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 32px 12px;
+      line-height: 1.7;
+    }
+
+    /* Modals */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal.show { display: flex; }
+    .modal-inner {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .modal video, .modal audio {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      margin: 10px 0 12px;
+      max-height: 58vh;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Bottom Nav - Clean 3 Tabs */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(10, 15, 30, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 9px 10px 12px;
+      backdrop-filter: blur(12px);
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 20px;
+      position: relative;
+    }
+    .nav-btn.active { color: #818CF8; }
+    .nav-badge {
+      position: absolute;
+      top: 0;
+      left: 10px;
+      background: var(--accent-2);
+      color: #0A0F1E;
+      font-size: 9.5px;
+      font-weight: 900;
+      border-radius: 999px;
+      padding: 1px 6px;
+      display: none;
+    }
+    .nav-badge.show { display: inline-block; }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <div class="logo">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"></path>
+            <path d="m7 10 5 5 5-5"></path>
+            <path d="M5 21h14"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>تنزيل المقاطع <small>v4.1</small></h1>
+          <div class="engine-pill">
+            <span class="dot" id="engineDot"></span>
+            <span id="engineText">جاري تجهيز المحرك...</span>
+          </div>
+        </div>
+      </div>
+      <button class="header-btn" onclick="openSettings()" aria-label="الإعدادات">⚙️</button>
+    </div>
+
+    <!-- TAB 1: DOWNLOAD -->
+    <div id="tab-home" class="tab-view active">
+      <div class="card">
+        <div class="section-head">
+          <h2>ألصق رابط الفيديو</h2>
+          <button class="chip-btn" onclick="openNativeDownloads()" style="padding:5px 10px;font-size:11px;">📂 التنزيلات</button>
+        </div>
+
+        <div class="input-box">
+          <input id="urlInput" type="url" placeholder="الصق الرابط هنا..." oninput="onUrlChange()" />
+          <button class="chip-btn" id="pasteBtn" onclick="pasteFromClipboard()">لصق</button>
+          <button class="chip-btn" id="clearBtn" style="display:none" onclick="clearInput()">مسح</button>
+        </div>
+
+        <div id="playlistRow" class="playlist-row">
+          <span>تم اكتشاف قائمة تشغيل — تنزيل الكل؟</span>
+          <input type="checkbox" id="playlistToggle" style="width:17px;height:17px;" />
+        </div>
+
+        <button class="btn-primary" id="fetchBtn" onclick="fetchVideo()">
+          <span id="fetchBtnText">فحص وجلب الجودات</span>
+        </button>
+      </div>
+
+      <div id="alertBox" class="alert"></div>
+
+      <div id="resultCard" class="card result">
+        <div class="media-head">
+          <img id="resThumb" class="thumb" src="" alt="" />
+          <div class="media-meta">
+            <div id="resTitle" class="media-title"></div>
+            <div id="resAuthor" class="media-sub"></div>
+            <div id="resDuration" class="media-sub"></div>
+          </div>
+        </div>
+        <div id="dlButtons" class="dl-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: QUEUE -->
+    <div id="tab-queue" class="tab-view">
+      <div class="card">
+        <div class="section-head">
+          <h2>التحميلات الجارية</h2>
+          <button class="chip-btn" onclick="clearFinishedQueue()">مسح المكتمل</button>
+        </div>
+        <div id="queueList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: LIBRARY -->
+    <div id="tab-files" class="tab-view">
+      <div class="card">
+        <div class="section-head">
+          <h2>ملفاتي المحفوظة</h2>
+          <button class="chip-btn" onclick="renderFiles()">تحديث</button>
+        </div>
+        <div id="filesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player Modal -->
+  <div id="playerModal" class="modal" onclick="if(event.target===this) closePlayer()">
+    <div class="modal-inner">
+      <div class="section-head" style="margin-bottom:4px;">
+        <h2 id="playerTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:82%;"></h2>
+        <button class="chip-btn" onclick="closePlayer()">✕</button>
+      </div>
+      <div id="playerContainer"></div>
+      <div class="actions-row">
+        <button class="chip-btn ok" id="extPlayBtn">فتح بمشغل الهاتف</button>
+        <button class="chip-btn" id="shareModalBtn">مشاركة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal" onclick="if(event.target===this) closeSettings()">
+    <div class="modal-inner">
+      <div class="section-head">
+        <h2>الإعدادات</h2>
+        <button class="chip-btn" onclick="closeSettings()">✕</button>
+      </div>
+      <div class="switch-row">
+        <div>
+          <div style="font-size:13.5px; font-weight:700;">لصق تلقائي عند فتح التطبيق</div>
+          <div style="font-size:11.5px; color:var(--muted);">يسحب الرابط المنسوخ مباشرة</div>
+        </div>
+        <input type="checkbox" id="autoPasteToggle" onchange="saveSettings()" style="width:19px; height:19px;" />
+      </div>
+      <button class="btn-primary" style="margin-top:12px; padding:12px; font-size:14px;" onclick="updateEngine()">تحديث محرك التنزيل</button>
+    </div>
+  </div>
+
+  <!-- Bottom Nav (3 Clean Tabs) -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home', this)">
+      <span style="font-size:19px;">⬇️</span>
+      <span>التنزيل</span>
+    </button>
+    <button class="nav-btn" data-tab="queue" onclick="switchTab('queue', this)">
+      <span id="queueBadge" class="nav-badge">0</span>
+      <span style="font-size:19px;">📊</span>
+      <span>التحميلات</span>
+    </button>
+    <button class="nav-btn" data-tab="files" onclick="switchTab('files', this)">
+      <span style="font-size:19px;">🎬</span>
+      <span>ملفاتي</span>
+    </button>
+  </nav>
+
+  <script>
+    const hasNative = () => typeof window.AndroidDownloader !== "undefined";
+    const pendingInfo = {};
+    const queue = [];
+    let reqCounter = 0;
+
+    window.__onEngineStatus = function(ytOk, ffOk) {
+      const dot = document.getElementById("engineDot");
+      const txt = document.getElementById("engineText");
+      if (ytOk && ffOk) {
+        dot.classList.add("ready");
+        txt.textContent = "المحرك جاهز • H.264 / MP3";
+      } else if (ytOk) {
+        dot.classList.add("ready");
+        txt.textContent = "المحرك جاهز";
+      } else {
+        dot.classList.remove("ready");
+        txt.textContent = "جاري تجهيز المحرك...";
+      }
+    };
+
+    window.__onYtdlpInfo = function(reqId, jsonStr, err) {
+      const cb = pendingInfo[reqId];
+      if (!cb) return;
+      delete pendingInfo[reqId];
+      if (err) cb.reject(new Error(err));
+      else cb.resolve(jsonStr);
+    };
+
+    window.__onYtdlpProgress = function(reqId, pct, eta, stage) {
+      const item = queue.find(x => x.id === reqId);
+      if (!item) return;
+      item.progress = Math.round(pct || 0);
+      if (stage === "fixcodec") {
+        item.statusText = "جاري تحويل الترميز لتشغيل الفيديو في المعرض...";
+      } else if (stage === "verify") {
+        item.statusText = "جاري دمج الصوت وفحص الملف...";
+      } else {
+        item.statusText = eta > 0 ? `جاري التنزيل... (${eta} ث)` : "جاري التنزيل الآمن...";
+      }
+      renderQueue();
+    };
+
+    window.__onYtdlpDone = function(reqId, ok, err, savedName) {
+      const item = queue.find(x => x.id === reqId);
+      if (!item) return;
+      if (ok) {
+        item.status = "done";
+        item.progress = 100;
+        item.statusText = "تم الفحص والحفظ بأمان ✓";
+        if (savedName) item.title = savedName;
+        renderFiles();
+      } else {
+        item.status = "error";
+        item.statusText = item.cancelled ? "تم الإلغاء" : ("خطأ: " + (err || "فشل التنزيل").slice(-90));
+      }
+      updateQueueBadge();
+      renderQueue();
+    };
+
+    window.__onSharedUrl = function(url) {
+      if (!url) return;
+      document.getElementById("urlInput").value = url;
+      onUrlChange();
+      switchTab("home", document.querySelector('.nav-btn[data-tab="home"]'));
+      fetchVideo();
+    };
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (name === "queue") renderQueue();
+      if (name === "files") renderFiles();
+    }
+
+    function openSettings() { document.getElementById("settingsModal").classList.add("show"); }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("show"); }
+    function openNativeDownloads() { if (hasNative()) window.AndroidDownloader.openDownloads(); }
+
+    function showAlert(msg, type = "error") {
+      const box = document.getElementById("alertBox");
+      box.textContent = msg;
+      box.className = "alert show " + type;
+    }
+    function hideAlert() { document.getElementById("alertBox").className = "alert"; }
+
+    function extractUrl(text) {
+      if (!text) return "";
+      const match = text.match(/https?:\/\/[^\s]+/i);
+      return match ? match[0] : text.trim();
+    }
+
+    function onUrlChange() {
+      const val = document.getElementById("urlInput").value.trim();
+      document.getElementById("clearBtn").style.display = val ? "inline-block" : "none";
+      document.getElementById("pasteBtn").style.display = val ? "none" : "inline-block";
+      document.getElementById("playlistRow").classList.toggle("show", val.toLowerCase().includes("list="));
+    }
+
+    function clearInput() {
+      document.getElementById("urlInput").value = "";
+      document.getElementById("resultCard").classList.remove("show");
+      document.getElementById("playlistToggle").checked = false;
+      hideAlert();
+      onUrlChange();
+    }
+
+    async function pasteFromClipboard() {
+      let text = "";
+      if (hasNative()) text = window.AndroidDownloader.getClipboardText();
+      else if (navigator.clipboard && navigator.clipboard.readText) {
+        try { text = await navigator.clipboard.readText(); } catch (_) {}
+      }
+      const url = extractUrl(text);
+      if (url) { document.getElementById("urlInput").value = url; onUrlChange(); }
+      else showAlert("انسخ رابط الفيديو أولاً ثم اضغط لصق.", "info");
+    }
+
+    function setLoading(loading) {
+      const btn = document.getElementById("fetchBtn");
+      const txt = document.getElementById("fetchBtnText");
+      btn.disabled = loading;
+      txt.innerHTML = loading
+        ? '<span class="spinner"></span> <span>جاري فحص الرابط...</span>'
+        : "فحص وجلب الجودات";
+    }
+
+    function formatDuration(sec) {
+      if (!sec || isNaN(sec)) return "";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `المدة: ${m}:${s < 10 ? "0" + s : s}`;
+    }
+
+    function nativeGetInfo(url, allowPlaylist) {
+      return new Promise((resolve, reject) => {
+        const reqId = "i_" + (++reqCounter);
+        pendingInfo[reqId] = { resolve, reject };
+        window.AndroidDownloader.ytdlpGetInfo(reqId, url, !!allowPlaylist);
+      });
+    }
+
+    async function fetchVideo() {
+      hideAlert();
+      document.getElementById("resultCard").classList.remove("show");
+
+      const raw = document.getElementById("urlInput").value.trim();
+      const url = extractUrl(raw);
+      if (!url || !url.startsWith("http")) {
+        showAlert("ألصق رابطاً صحيحاً يبدأ بـ http أو https.");
+        return;
+      }
+      document.getElementById("urlInput").value = url;
+      onUrlChange();
+
+      const allowPlaylist = document.getElementById("playlistToggle").checked;
+      setLoading(true);
+
+      try {
+        if (!hasNative()) throw new Error("افتح التطبيق على هاتف الأندرويد.");
+        const infoJson = await nativeGetInfo(url, allowPlaylist);
+        const info = JSON.parse(infoJson);
+        const title = info.title || "مقطع فيديو";
+        const hasFfmpeg = !!info.ffmpeg;
+
+        renderResult({
+          title,
+          author: info.uploader || "",
+          duration: formatDuration(info.duration),
+          thumb: info.thumbnail || "",
+          buttons: [
+            { label: "أفضل جودة متوافقة (موصى به)", sub: "MP4 • H.264 + صوت", cls: "hd", action: () => enqueue(url, "best", title, allowPlaylist) },
+            { label: "جودة عالية 1080p", sub: "Full HD • MP4", cls: "", action: () => enqueue(url, "1080", title, allowPlaylist) },
+            { label: "جودة متوسطة 720p", sub: "HD • MP4", cls: "", action: () => enqueue(url, "720", title, allowPlaylist) },
+            { label: "جودة خفيفة 480p", sub: "حجم أصغر • MP4", cls: "", action: () => enqueue(url, "480", title, allowPlaylist) },
+            { label: hasFfmpeg ? "صوت فقط MP3" : "صوت فقط M4A", sub: hasFfmpeg ? "تحويل حقيقي" : "صوت مباشر", cls: "audio", action: () => enqueue(url, "mp3", title, allowPlaylist) }
+          ]
+        });
+      } catch (err) {
+        const detail = (err && err.message) ? String(err.message).replace(/\s+/g, " ").slice(-160) : "";
+        showAlert("تعذر قراءة الرابط. تأكد أن المقطع عام." + (detail ? "\n" + detail : ""));
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function enqueue(url, mode, title, allowPlaylist) {
+      const id = "dl_" + (++reqCounter);
+      queue.unshift({
+        id,
+        title: title || "فيديو",
+        mode: mode.toUpperCase(),
+        progress: 2,
+        status: "running",
+        statusText: "جاري التحضير...",
+        cancelled: false
+      });
+      updateQueueBadge();
+      switchTab("queue", document.querySelector('.nav-btn[data-tab="queue"]'));
+      window.AndroidDownloader.ytdlpDownload(id, url, mode, !!allowPlaylist);
+    }
+
+    function cancelItem(id) {
+      const item = queue.find(x => x.id === id);
+      if (item && item.status === "running") {
+        item.cancelled = true;
+        item.statusText = "جاري الإلغاء...";
+        if (hasNative()) window.AndroidDownloader.cancelDownload(id);
+        renderQueue();
+      }
+    }
+
+    function clearFinishedQueue() {
+      for (let i = queue.length - 1; i >= 0; i--) {
+        if (queue[i].status !== "running") queue.splice(i, 1);
+      }
+      updateQueueBadge();
+      renderQueue();
+    }
+
+    function updateQueueBadge() {
+      const active = queue.filter(x => x.status === "running").length;
+      const badge = document.getElementById("queueBadge");
+      badge.textContent = active;
+      badge.classList.toggle("show", active > 0);
+    }
+
+    function renderResult(item) {
+      document.getElementById("resTitle").textContent = item.title;
+      document.getElementById("resAuthor").textContent = item.author;
+      document.getElementById("resDuration").textContent = item.duration;
+      const thumb = document.getElementById("resThumb");
+      if (item.thumb) { thumb.src = item.thumb; thumb.style.display = "block"; }
+      else thumb.style.display = "none";
+
+      const list = document.getElementById("dlButtons");
+      list.innerHTML = "";
+      item.buttons.forEach(b => {
+        const btn = document.createElement("button");
+        btn.className = "dl-btn " + (b.cls || "");
+        btn.innerHTML = `<span>⬇️ ${b.label}</span><small>${b.sub}</small>`;
+        btn.onclick = b.action;
+        list.appendChild(btn);
+      });
+      document.getElementById("resultCard").classList.add("show");
+    }
+
+    function renderQueue() {
+      const wrap = document.getElementById("queueList");
+      if (!queue.length) {
+        wrap.innerHTML = '<div class="empty">لا توجد تحميلات حالياً.</div>';
+        return;
+      }
+      wrap.innerHTML = "";
+      queue.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "item-row";
+        const fillCls = item.status === "done" ? "done" : (item.status === "error" ? "err" : "");
+        div.innerHTML = `
+          <div class="item-top">
+            <div class="item-title"></div>
+            ${item.status === "running"
+              ? `<button class="chip-btn danger" style="padding:5px 10px;font-size:11px;">إلغاء</button>`
+              : `<span class="item-meta">${item.mode}</span>`}
+          </div>
+          <div class="item-meta">${item.statusText} • ${item.progress}%</div>
+          <div class="prog-bar"><div class="prog-fill ${fillCls}" style="width:${item.progress}%"></div></div>
+        `;
+        div.querySelector(".item-title").textContent = item.title;
+        const cbtn = div.querySelector("button");
+        if (cbtn) cbtn.onclick = () => cancelItem(item.id);
+        wrap.appendChild(div);
+      });
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return "";
+      const mb = bytes / (1024 * 1024);
+      return mb >= 1 ? mb.toFixed(1) + " MB" : Math.round(bytes / 1024) + " KB";
+    }
+
+    function renderFiles() {
+      const wrap = document.getElementById("filesList");
+      if (!hasNative()) {
+        wrap.innerHTML = '<div class="empty">متاح داخل تطبيق الأندرويد.</div>';
+        return;
+      }
+      let files = [];
+      try { files = JSON.parse(window.AndroidDownloader.listFiles() || "[]"); } catch (_) {}
+      if (!files.length) {
+        wrap.innerHTML = '<div class="empty">لا يوجد ملفات محفوظة بعد.<br>أي مقطع تنزّله يظهر هنا بعد فحصه تلقائياً.</div>';
+        return;
+      }
+      wrap.innerHTML = "";
+      files.forEach(f => {
+        const div = document.createElement("div");
+        div.className = "item-row";
+        div.innerHTML = `
+          <div class="item-top">
+            <div class="item-title"></div>
+            <span class="item-meta">${formatSize(f.size)}</span>
+          </div>
+          <div class="actions-row">
+            <button class="chip-btn ok play-btn">▶️ تشغيل</button>
+            <button class="chip-btn share-btn">مشاركة</button>
+            <button class="chip-btn danger del-btn">حذف</button>
+          </div>
+        `;
+        div.querySelector(".item-title").textContent = (f.isAudio ? "🎵 " : "🎬 ") + f.name;
+        div.querySelector(".play-btn").onclick = () => openPlayer(f);
+        div.querySelector(".share-btn").onclick = () => window.AndroidDownloader.shareFile(f.path);
+        div.querySelector(".del-btn").onclick = () => {
+          window.AndroidDownloader.deleteFile(f.path);
+          renderFiles();
+        };
+        wrap.appendChild(div);
+      });
+    }
+
+    function openPlayer(f) {
+      document.getElementById("playerTitle").textContent = f.name;
+      const box = document.getElementById("playerContainer");
+      const src = f.uri || ("file://" + encodeURI(f.path));
+      box.innerHTML = f.isAudio
+        ? `<audio controls autoplay src="${src}"></audio>`
+        : `<video controls autoplay playsinline src="${src}"></video>`;
+      document.getElementById("extPlayBtn").onclick = () => window.AndroidDownloader.openExternalPlayer(f.path);
+      document.getElementById("shareModalBtn").onclick = () => window.AndroidDownloader.shareFile(f.path);
+      document.getElementById("playerModal").classList.add("show");
+    }
+    function closePlayer() {
+      document.getElementById("playerContainer").innerHTML = "";
+      document.getElementById("playerModal").classList.remove("show");
+    }
+
+    function updateEngine() {
+      if (hasNative()) {
+        window.AndroidDownloader.showToast("جاري تحديث المحرك...");
+        window.AndroidDownloader.updateYtdlp();
+      }
+    }
+
+    function getSettings() {
+      try { return JSON.parse(localStorage.getItem("sahba_settings") || '{"autoPaste":true}'); }
+      catch (_) { return { autoPaste: true }; }
+    }
+    function loadSettings() {
+      document.getElementById("autoPasteToggle").checked = !!getSettings().autoPaste;
+      if (hasNative()) {
+        try {
+          const st = JSON.parse(window.AndroidDownloader.getEngineStatus());
+          window.__onEngineStatus(st.ytdlp, st.ffmpeg);
+        } catch (_) {}
+      }
+    }
+    function saveSettings() {
+      localStorage.setItem("sahba_settings", JSON.stringify({
+        autoPaste: document.getElementById("autoPasteToggle").checked
+      }));
+      if (hasNative()) window.AndroidDownloader.showToast("تم الحفظ");
+    }
+
+    loadSettings();
+    if (getSettings().autoPaste) setTimeout(pasteFromClipboard, 350);
+  </script>
+</body>
+</html>
